@@ -1,112 +1,44 @@
-use std::fs::File;
-use std::path::Path;
-use csv::Reader;
+mod struct_file;
+mod csv_reader;
+mod functions;
+
+use functions::{starting_points};
+use csv_reader::{result_csv_reader, fixture_csv_reader, team_csv_reader};
+use struct_file::{ResultStruct, TeamStruct, FixtureStruct};
 use std::error::Error;
-
-struct TeamStruct {
-    team_name: String,
-    points: i32,
-    goals_for: i32,
-    goals_against: i32
-}
-
-struct ResultStruct {
-    home_team : String,
-    away_team : String,
-    home_goals : i32,
-    away_goals : i32
-}
-
-struct FixtureStruct {
-    home_team : String,
-    away_team : String
-}
-
+use std::collections::HashMap;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let mut results: Vec<ResultStruct> = Vec::new();
-    let mut teams: Vec<TeamStruct> = Vec::new();
-    let mut fixtures: Vec<FixtureStruct> = Vec::new();
+    let mut results: Vec<ResultStruct> = result_csv_reader()?;
+    let mut fixtures: Vec<FixtureStruct> = fixture_csv_reader()?;
+    let mut teams: HashMap<String, TeamStruct> = team_csv_reader()?;
 
-    let mut file_path = Path::new("teams.csv");
-    let mut file = File::open(file_path)?;
-    let mut reader = Reader::from_reader(file);
-
-    for result in reader.records() {
-        let record = result?;
-        let team_name = record.get(0).unwrap_or_default();
-        
-        let team = TeamStruct {
-            team_name: team_name.to_string(),
-            points: 0,
-            goals_for: 0,
-            goals_against: 0
-        };
-
-        teams.push(team);
-    }
-
-    file_path = Path::new("results.csv");
-    file = File::open(file_path)?;
-    reader = Reader::from_reader(file);
-
-    for result in reader.records() {
-        let record = result?;
-
-        let home_team = record.get(0).unwrap_or_default();
-        let away_team = record.get(1).unwrap_or_default();
-        let home_goals = record.get(2).unwrap_or_default();
-        let away_goals = record.get(3).unwrap_or_default();
-        
-        let home_goals_parsed: i32 = home_goals.parse().unwrap_or(0);
-        let away_goals_parsed: i32 = away_goals.parse().unwrap_or(0);
-
-        let result_of_match = ResultStruct {
-            home_team : home_team.to_string(),
-            away_team : away_team.to_string(),
-            home_goals : home_goals_parsed,
-            away_goals : away_goals_parsed
-        };
-
-        results.push(result_of_match);
-    }
-
-    file_path = Path::new("fixtures.csv");
-    file = File::open(file_path)?;
-    reader = Reader::from_reader(file);
-
-
-    for fixture in reader.records() {
-        let record = fixture?;
-
-        let home_team = record.get(0).unwrap_or_default();
-        let away_team = record.get(1).unwrap_or_default();
-        
-        let fixture = FixtureStruct {
-            home_team : home_team.to_string(),
-            away_team : away_team.to_string(),
-        };
-
-        fixtures.push(fixture);
-    }
-
-    for team in teams {
-        print!("Team {} \n", team.team_name)
+    for (i, team) in teams.iter().enumerate() {
+        print!("{}. {} \n", i + 1, team.0);
     } 
 
-    let mut i = 1;
-    for result in results {
+    for (i, result) in results.iter().enumerate() {
         print!("Result {}: Home Team: {}, Away Team: {}, Home Goals: {}, Away Goals: {} \n", 
-            i, result.home_team, result.away_team, result.home_goals, result.away_goals);
-        i += 1;
+            i + 1, result.home_team, result.away_team, result.home_goals, result.away_goals);
     }
 
-    i = 1;
-    for fixture in fixtures {
-        print!("Result {}: Home Team: {}, Away Team: {} \n", 
-            i, fixture.home_team, fixture.away_team);
-        i += 1;
+    for (i, fixture) in fixtures.iter().enumerate() {
+        print!("Fixture {}: Home Team: {}, Away Team: {} \n", 
+            i + 1, fixture.home_team, fixture.away_team);
     }
+
+    starting_points(&mut teams, results);
+    let mut table: Vec<&TeamStruct> = Vec::new();
+    for (_name, team) in &teams {
+        table.push(team);
+    }
+
+    table.sort_by(|a, b| b.points.cmp(&a.points).then_with(|| b.goal_diffrence().cmp(&a.goal_diffrence())));
+    for (idx, team) in table.iter().enumerate() {
+        print!("{}. {} - {} points, {} goal diffrence \n" , idx + 1, team.team_name, team.points, team.goal_diffrence());
+    }
+    
+
 
 
     Ok(())
