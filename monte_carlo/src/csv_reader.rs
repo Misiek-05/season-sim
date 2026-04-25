@@ -6,9 +6,9 @@ use std::path::Path;
 use csv::Reader;
 use std::error::Error;
 
-pub fn result_csv_reader() -> Result<Vec<ResultStruct>, Box<dyn Error>> {
+pub fn result_csv_reader(path: String) -> Result<Vec<ResultStruct>, Box<dyn Error>> {
     let mut results: Vec<ResultStruct> = Vec::new();
-    let file_path = Path::new("results_ekstraklasa.csv");
+    let file_path = Path::new(&path);
     let file = File::open(file_path)?;
     let mut reader = Reader::from_reader(file);
 
@@ -36,9 +36,9 @@ pub fn result_csv_reader() -> Result<Vec<ResultStruct>, Box<dyn Error>> {
     Ok(results)
 }
 
-pub fn fixture_csv_reader() -> Result<Vec<FixtureStruct>, Box<dyn Error>> {
+pub fn fixture_csv_reader(path: String) -> Result<Vec<FixtureStruct>, Box<dyn Error>> {
     let mut fixtures: Vec<FixtureStruct> = Vec::new();
-    let file_path = Path::new("fixtures_ekstraklasa.csv");
+    let file_path = Path::new(&path);
     let file = File::open(file_path)?;
     let mut reader = Reader::from_reader(file);
 
@@ -59,9 +59,9 @@ pub fn fixture_csv_reader() -> Result<Vec<FixtureStruct>, Box<dyn Error>> {
     Ok(fixtures)
 }
 
-pub fn team_csv_reader() -> Result<HashMap<String, TeamStruct>, Box<dyn Error>> {
+pub fn team_csv_reader(path: String) -> Result<HashMap<String, TeamStruct>, Box<dyn Error>> {
     let mut teams: HashMap<String, TeamStruct> = HashMap::new();
-    let file_path = Path::new("teams_ekstraklasa.csv");
+    let file_path = Path::new(&path);
     let file = File::open(file_path)?;
     let mut reader = Reader::from_reader(file);
 

@@ -46,7 +46,7 @@ impl FinalResultsStruct {
         self.goals_for = self.goals_for / N as f32;
         self.goals_against = self.goals_against / N as f32;
         self.placement = self.placement / N as f32;
-        //self.champion = self.champion / N as f32;
+        self.champion = self.champion / N as f32;
         self.top2 = (self.top2 / N as f32) * 100.0;
         self.top4 = (self.top4 / N as f32) * 100.0;
         self.top5 = (self.top5 / N as f32) * 100.0;
