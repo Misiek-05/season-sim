@@ -32,7 +32,12 @@ pub struct FinalResultsStruct {
     pub team_name: String,
     pub points: f32,
     pub goals_for: f32,
-    pub goals_against: f32 
+    pub goals_against: f32, 
+    pub placement: f32,
+    pub champion: f32,
+    pub top2: f32,
+    pub top4: f32,
+    pub top5: f32
 }
 
 impl FinalResultsStruct {
@@ -40,6 +45,11 @@ impl FinalResultsStruct {
         self.points = self.points / N as f32;
         self.goals_for = self.goals_for / N as f32;
         self.goals_against = self.goals_against / N as f32;
+        self.placement = self.placement / N as f32;
+        //self.champion = self.champion / N as f32;
+        self.top2 = (self.top2 / N as f32) * 100.0;
+        self.top4 = (self.top4 / N as f32) * 100.0;
+        self.top5 = (self.top5 / N as f32) * 100.0;
     }
 
     pub fn goal_diffrence(&self) -> f32 {
