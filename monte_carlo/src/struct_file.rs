@@ -37,7 +37,8 @@ pub struct FinalResultsStruct {
     pub champion: f32,
     pub top2: f32,
     pub top4: f32,
-    pub top5: f32
+    pub top5: f32,
+    pub relegation: f32
 }
 
 impl FinalResultsStruct {
@@ -50,6 +51,7 @@ impl FinalResultsStruct {
         self.top2 = (self.top2 / N as f32) * 100.0;
         self.top4 = (self.top4 / N as f32) * 100.0;
         self.top5 = (self.top5 / N as f32) * 100.0;
+        self.relegation = (self.relegation / N as f32) * 100.0;
     }
 
     pub fn goal_diffrence(&self) -> f32 {

@@ -43,8 +43,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             placement: 0.0,
             top2: 0.0,
             top4: 0.0,
-            top5: 0.0
-
+            top5: 0.0,
+            relegation: 0.0
         };
 
         final_results.insert(team_name.clone(), tmp);
@@ -82,6 +82,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 if idx < 2 { final_stats.top2 += 1.0; }
                 if idx < 4 { final_stats.top4 += 1.0; }
                 if idx < 5 { final_stats.top5 += 1.0; }
+                if idx >= 15 { final_stats.relegation += 1.0; }
             }
         }
     }
@@ -94,8 +95,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     table.sort_by(|a, b| b.points.partial_cmp(&a.points).unwrap().then_with(|| b.goal_diffrence().partial_cmp(&a.goal_diffrence()).unwrap()));
 
     for (idx, team) in table.iter().enumerate() {
-        print!("{}. {} - {:.2} points, {:.2} goal diffrence, \n champion: {:.2} times, \n average placement: {:.2}, \n top2: {:.2}%, \n top4: {:.2}%, \n top5: {:.2}% \n",
-            idx + 1, team.team_name, team.points, team.goal_diffrence(), team.champion, team.placement, team.top2, team.top4, team.top5 );
+        print!("{}. {} - {:.2} points, goal diffrence: {:.2}, \n average placement: {:.2}, \n champion: {:.2}% times, \n top2: {:.2}%, \n top4: {:.2}%, \n top5: {:.2}% \n relegation: {:.2}% \n",
+            idx + 1, team.team_name, team.points, team.goal_diffrence(), team.placement, team.champion, team.top2, team.top4, team.top5, team.relegation );
     }
 
     let _ = final_data_csv_writer(&table);
